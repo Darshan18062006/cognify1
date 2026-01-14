@@ -6,9 +6,9 @@ const path = require("path");
 const app = express();
 
 // MongoDB connection (NOT middleware)
-mongoose.connect("mongodb://127.0.0.1:27017/cognifyDB")
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("MongoDB connected"))
-  .catch(err => console.log(err));
+  .catch(err => console.error("MongoDB error:", err));
 
 // view engine
 app.set("view engine", "ejs");
@@ -51,6 +51,8 @@ app.post("/submit", async (req, res) => {
 });
 
 // SERVER
-app.listen(3000, () => {
-  console.log("Server running at http://localhost:3000");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });

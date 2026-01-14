@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Form</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <div class="container">
+    <h1>Registration Form</h1>
+
+    <form action="/submit" method="POST" onsubmit="return validateForm()">
+      <input type="text" id="username" name="username" placeholder="Enter Name" />
+      <input type="email" id="email" name="email" placeholder="Enter Email" />
+      <button type="submit">Submit</button>
+      <p id="error" style="color:red;"></p>
+    </form>
+  </div>
+
+  <script>
+    function validateForm() {
+      const name = document.getElementById("username").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const error = document.getElementById("error");
+
+      // Name validation (only letters & spaces)
+      if (!/^[A-Za-z ]+$/.test(name)) {
+        error.textContent = "Name must contain only letters";
+        return false;
+      }
+
+      // Email validation
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        error.textContent = "Invalid email format";
+        return false;
+      }
+
+      return true;
+    }
+  </script>
+
+</body>
+</html>

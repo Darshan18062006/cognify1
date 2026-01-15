@@ -6,7 +6,7 @@ const path = require("path");
 const app = express();
 
 // MongoDB connection (NOT middleware)
-mongoose.connect(process.env.MONGO_URI)
+mongoose.connect(process.env.MONGO_URL)
   .then(() => console.log("MongoDB connected"))
   .catch(err => console.error("MongoDB error:", err));
 
@@ -36,18 +36,23 @@ app.get("/", (req, res) => {
 });
 
 app.post("/submit", async (req, res) => {
-  const { username, email } = req.body;
+  try {
+    const { username, email } = req.body;
 
-  const nameRegex = /^[A-Za-z ]+$/;
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const nameRegex = /^[A-Za-z ]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-  if (!nameRegex.test(username) || !emailRegex.test(email)) {
-    return res.send("<h3 style='color:red'>Invalid input</h3>");
+    if (!nameRegex.test(username) || !emailRegex.test(email)) {
+      return res.status(400).send("Invalid input");
+    }
+
+    await User.create({ username, email });
+
+    res.render("result", { username, email });
+  } catch (err) {
+    console.error("ERROR IN /submit:", err);
+    res.status(500).send("Server error");
   }
-
-  await new User({ username, email }).save();
-
-  res.render("result", { username, email });
 });
 
 // SERVER
